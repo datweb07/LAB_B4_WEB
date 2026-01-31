@@ -1,138 +1,150 @@
 <?php
-echo "<!DOCTYPE html>";
-echo "<html lang='vi'>
+$hocVanArr = ["Dưới 12", "TN12", "ĐH", "SĐH"];
+$stt = 1;
+?>
+
+<!DOCTYPE html>
+<html lang="vi">
+
 <head>
-    <meta charset='UTF-8'>
-    <title>Bài thêm/xóa</title>";
+    <meta charset="UTF-8">
+    <title>Quản lý sinh viên</title>
+
+    <style>
+    body {
+        font-family: Arial;
+        padding: 20px;
+    }
+
+    h2 {
+        text-align: center;
+    }
+
+    .form-box {
+        border: 2px solid #000;
+        padding: 15px;
+        width: 600px;
+        margin: 0 auto 20px auto;
+    }
+
+    .row {
+        margin: 12px 0;
+    }
+
+    label {
+        display: inline-block;
+        width: 180px;
+    }
+
+    table {
+        border-collapse: collapse;
+        width: 630px;
+        margin: 0 auto;
+    }
+
+    th,
+    td {
+        border: 1px solid #000;
+        padding: 6px;
+        text-align: center;
+    }
+
+    .nu {
+        background: #f8c8dc;
+    }
+    </style>
+</head>
+
+<body>
 
 
-// css    
-echo "<style>
-    body { font-family: Arial, sans-serif; padding: 20px; }
-    .box { border: 1px solid #333; padding: 15px; width: 520px; margin-bottom: 20px; }
-    .row { margin: 10px 0; }
-    label { display: inline-block; width: 180px; font-weight: bold; }
-    input[type=text], input[type=date] { width: 320px; padding: 6px; border: 1px solid #ccc; border-radius: 4px; }
-    .btn { padding: 8px 14px; margin-right: 10px; cursor: pointer; background: #007bff; color: white; border: none;}
-    .btn:hover { background: #0056b3; }
-    .btn-clear { background: #dc3545; }
-    .btn-clear:hover { background: #a71d2a; }
-    
-    table { border-collapse: collapse; width: 700px; margin-top: 20px; }
-    th, td { border: 1px solid #333; padding: 8px; text-align: center; }
-    th { background-color: #f2f2f2; }
+    <div class="form-box">
+        <div class="row">
+            <label>Họ và tên:</label>
+            <input type="text" id="hoten">
+        </div>
 
-    /* Tô màu dòng có giới tính Nữ */
-    .nu { background: #ffe1e1; color: #d63384; } 
-</style>";
+        <div class="row">
+            <label>Ngày sinh:</label>
+            <input type="date" id="ngaysinh">
+        </div>
 
-echo "</head><body>";
+        <div class="row">
+            <label>Giới tính:</label>
+            <input type="radio" name="gioitinh" value="Nam" checked> Nam
+            <input type="radio" name="gioitinh" value="Nữ"> Nữ
+        </div>
 
+        <div class="row">
+            <label>Học vấn:</label>
 
-// html
-echo "<div class='box'>
-    <div class='row'><label>Họ và tên</label><input type='text' id='hoten' placeholder='Nhập họ tên...'></div>
-    <div class='row'><label>Ngày tháng năm sinh</label><input type='date' id='ngaysinh'></div>
+            <?php foreach ($hocVanArr as $hv): ?>
+            <input type="radio" name="hocvan" value="<?= $hv ?>" <?= $hv === "Dưới 12" ? "checked" : "" ?>>
+            <?= $hv ?>
+            <?php endforeach; ?>
 
-    <div class='row'>
-        <label>Giới tính</label>
-        <input type='radio' name='gioitinh' value='Nam' checked> Nam
-        <input type='radio' name='gioitinh' value='Nữ'> Nữ
+        </div>
+
+        <button onclick="them()">Thêm</button>
+        <button onclick="xoa()">Xóa</button>
     </div>
 
-    <div class='row'>
-        <label>Học vấn</label>
-        <input type='radio' name='hocvan' value='Dưới 12' checked> Dưới 12
-        <input type='radio' name='hocvan' value='TN12'> TN12
-        <input type='radio' name='hocvan' value='ĐH'> ĐH
-        <input type='radio' name='hocvan' value='SĐH'> SĐH
-    </div>
+    <table>
+        <thead>
+            <tr>
 
-    <div class='row' style='text-align: right;'>
-        <button class='btn' onclick='them()'>Thêm </button>
-        <button class='btn btn-clear' onclick='xoaForm()'>Xóa</button>
-    </div>
-</div>";
+                <?php
+$headers = ["STT", "Họ tên", "Ngày sinh", "Giới tính", "Học vấn"];
+foreach ($headers as $h) {
+    echo "<th>$h</th>";
+}
+?>
 
+            </tr>
+        </thead>
+        <tbody id="bang"></tbody>
+    </table>
 
+    <script>
+    let stt = <?= $stt ?>;
 
-echo "<table>
-    <thead>
-        <tr>
-            <th>STT</th>
-            <th>Họ tên</th>
-            <th>Ngày sinh</th>
-            <th>Giới tính</th>
-            <th>Học vấn</th>
-        </tr>
-    </thead>
-    <tbody id='bang'>
-        </tbody>
-</table>";
+    function them() {
+        let hoten = document.getElementById("hoten").value.trim();
+        let ngaysinh = document.getElementById("ngaysinh").value;
+        let gioitinh = document.querySelector("input[name='gioitinh']:checked").value;
+        let hocvan = document.querySelector("input[name='hocvan']:checked").value;
 
-// js
-echo "<script>
-    var stt = 1;
-
-    // Hàm thêm dòng mới vào bảng
-    function them(){
-        // Lấy giá trị từ form
-        var hoten = document.getElementById('hoten').value.trim();
-        var ngaysinh = document.getElementById('ngaysinh').value;
-        
-        // Lấy giá trị radio button đang được chọn
-        var gioitinh = document.querySelector(\"input[name='gioitinh']:checked\").value;
-        var hocvan   = document.querySelector(\"input[name='hocvan']:checked\").value;
-
-        // Kiểm tra dữ liệu đầu vào
-        if(hoten === '' || ngaysinh === ''){
-            alert('Vui lòng nhập đầy đủ Họ tên và Ngày sinh!');
+        if (hoten === "" || ngaysinh === "") {
+            alert("Vui lòng nhập đầy đủ thông tin!");
             return;
         }
 
-        // Tạo thẻ tr
-        var tr = document.createElement('tr');
+        let tr = document.createElement("tr");
+        if (gioitinh === "Nữ") tr.className = "nu";
 
-        // Nếu là Nữ thì thêm class 'nu' để tô màu (CSS đã định nghĩa)
-        if(gioitinh === 'Nữ'){
-            tr.className = 'nu';
-        }
+        let p = ngaysinh.split("-");
+        let ns = p[2] + "/" + p[1] + "/" + p[0];
 
-        // Đổ nội dung vào thẻ tr
-        tr.innerHTML = 
-            '<td>' + (stt++) + '</td>' +
-            '<td>' + hoten + '</td>' +
-            '<td>' + formatDate(ngaysinh) + '</td>' +
-            '<td>' + gioitinh + '</td>' +
-            '<td>' + hocvan + '</td>';
+        tr.innerHTML = `
+        <td>${stt++}</td>
+        <td>${hoten}</td>
+        <td>${ns}</td>
+        <td>${gioitinh}</td>
+        <td>${hocvan}</td>
+    `;
 
-        // Gắn dòng mới vào tbody
-        document.getElementById('bang').appendChild(tr);
-        
-        // Tự động xóa form sau khi thêm (tùy chọn)
-        // xoaForm(); 
+        document.getElementById("bang").appendChild(tr);
+        xoa();
     }
 
-    // Hàm xóa trắng form nhập liệu (Reset form)
-    function xoaForm(){
-        document.getElementById('hoten').value = '';
-        document.getElementById('ngaysinh').value = '';
-        
-        // Reset radio button về mặc định
-        document.querySelector(\"input[name='gioitinh'][value='Nam']\").checked = true;
-        document.querySelector(\"input[name='hocvan'][value='Dưới 12']\").checked = true;
-        
-        // Focus lại vào ô họ tên
-        document.getElementById('hoten').focus();
+    function xoa() {
+        document.getElementById("hoten").value = "";
+        document.getElementById("ngaysinh").value = "";
+        document.querySelector("input[value='Nam']").checked = true;
+        document.querySelector("input[value='Dưới 12']").checked = true;
     }
+    </script>
 
-    // Hàm phụ trợ định dạng lại ngày tháng năm cho đẹp (yyyy-mm-dd -> dd/mm/yyyy)
-    function formatDate(dateString) {
-        if(!dateString) return '';
-        var parts = dateString.split('-');
-        return parts[2] + '/' + parts[1] + '/' + parts[0];
-    }
-</script>";
+</body>
 
-echo "</body></html>";
-?>
+</html>
